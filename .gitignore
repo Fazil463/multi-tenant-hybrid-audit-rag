@@ -1,0 +1,20 @@
+﻿# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Raw data & large PDFs (keep repo lightweight & copyright-safe)
+data/*.pdf
+*.pdf
+
+# Local caches & OS files
+.DS_Store
+Thumbs.db
