@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -37,3 +37,39 @@ class Citation(BaseModel):
     chunk_type: Literal["narrative", "table"]
     snippet: str
     relevance_score: float
+
+
+# --- Day 3: FastAPI Serving & Audit Trail Contracts ---
+
+
+class QueryRequest(BaseModel):
+    tenant_id: str = Field(
+        ...,
+        min_length=2,
+        max_length=64,
+        pattern=r"^[a-zA-Z0-9_-]+$",
+        description="Strict tenant namespace (alphanumeric, underscore, hyphen).",
+    )
+    query: str = Field(..., min_length=3, max_length=1000)
+    top_k: int = Field(default=5, ge=1, le=15)
+
+
+class QueryResponse(BaseModel):
+    tenant_id: str
+    query: str
+    answer: str
+    refused: bool
+    cache_hit: bool
+    latency_ms: float
+    citations: list[Citation]
+
+
+class AuditLogEntry(BaseModel):
+    id: int
+    query_text: str
+    cache_hit: bool
+    refused: bool
+    top_rerank_score: float | None
+    latency_ms: float
+    citations: list[dict[str, Any]]
+    created_at: str
