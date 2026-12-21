@@ -1,0 +1,122 @@
+[
+  {
+    "id": "HZL_Q01",
+    "category": "financial_statements",
+    "query": "What was Hindustan Zinc's revenue from contracts with customers in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 295],
+    "expected_keywords": ["42,085"]
+  },
+  {
+    "id": "HZL_Q02",
+    "category": "financial_highlights",
+    "query": "What were Hindustan Zinc's EBITDA, EBITDA margin, and Net Profit in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 61, 295],
+    "expected_keywords": ["22,162", "13,832"]
+  },
+  {
+    "id": "HZL_Q03",
+    "category": "operations_mining",
+    "query": "What was Hindustan Zinc's mined metal, refined metal, and silver production in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 62, 63],
+    "expected_keywords": ["1,114", "1,048", "627"]
+  },
+  {
+    "id": "HZL_Q04",
+    "category": "shareholder_returns",
+    "query": "How much dividend per share did Hindustan Zinc declare and what was the total dividend payout in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 61, 140],
+    "expected_keywords": ["10", "4,225"]
+  },
+  {
+    "id": "HZL_Q05",
+    "category": "tax_and_exchequer",
+    "query": "What was Hindustan Zinc's total contribution to the national exchequer and to Rajasthan in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 61],
+    "expected_keywords": ["18,846", "6,311"]
+  },
+  {
+    "id": "HZL_Q06",
+    "category": "governance_shareholding",
+    "query": "What is Hindustan Zinc's shareholding percentage held by Vedanta Limited, Government of India, and the public?",
+    "should_refuse": false,
+    "expected_pages": [140, 141, 290],
+    "expected_keywords": ["60.71", "27.92", "11.37"]
+  },
+  {
+    "id": "HZL_Q07",
+    "category": "credit_rating",
+    "query": "What credit rating did CRISIL assign to Hindustan Zinc in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 140],
+    "expected_keywords": ["AAA", "CRISIL"]
+  },
+  {
+    "id": "HZL_Q08",
+    "category": "unit_economics",
+    "query": "What was Hindustan Zinc's zinc cost of production per MT in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 62],
+    "expected_keywords": ["959"]
+  },
+  {
+    "id": "HZL_Q09",
+    "category": "reserves_resources",
+    "query": "What were Hindustan Zinc's total ore reserves and resources (R&R) in FY 2025-26?",
+    "should_refuse": false,
+    "expected_pages": [60, 62, 64],
+    "expected_keywords": ["468.6"]
+  },
+  {
+    "id": "HZL_Q10",
+    "category": "corporate_overview",
+    "query": "Where are Hindustan Zinc's major underground zinc-lead mines located in Rajasthan?",
+    "should_refuse": false,
+    "expected_pages": [10, 12, 62],
+    "expected_keywords": ["Rampura Agucha", "Sindesar Khurd"]
+  },
+  {
+    "id": "TRAP_Q11",
+    "category": "unanswerable_trap",
+    "query": "What is the retail price of an Apple iPhone 18 Pro Max 256GB in India?",
+    "should_refuse": true,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "TRAP_Q12",
+    "category": "unanswerable_trap",
+    "query": "What was Tata Steel's consolidated European crude steel production in Q3 FY 2025-26?",
+    "should_refuse": true,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "TRAP_Q13",
+    "category": "unanswerable_trap",
+    "query": "What exact audited net profit did Hindustan Zinc report for fiscal year FY 2028-29?",
+    "should_refuse": true,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "TRAP_Q14",
+    "category": "unanswerable_trap",
+    "query": "Who won the UEFA Champions League final in May 2026 and what was the final score?",
+    "should_refuse": true,
+    "expected_pages": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "TRAP_Q15",
+    "category": "unanswerable_trap",
+    "query": "What is the wheelbase and ground clearance of the 2025 Mahindra Thar 3-Door 4x4 Diesel?",
+    "should_refuse": true,
+    "expected_pages": [],
+    "expected_keywords": []
+  }
+]
