@@ -230,7 +230,7 @@ def run_evaluation() -> None:
     print(f"  Inline Citation Compliance:  {citation_rate}%")
     print(f"  Ground-Truth Fact Accuracy:  {fact_accuracy_rate}%")
     print(f"  Trap Refusal Accuracy:       {trap_refusal_recall}%  (False Refusals: {false_refusal_rate}%)")
-    print(f"  Cold Lpython -c "import json; d=json.load(open('eval/benchmark_report.json', encoding='utf-8')); print(json.dumps(d['summary'], indent=2))"atency (P50 / P95):    {cold_p50} ms / {cold_p95} ms")
+    print(f"  Cold Latency (P50 / P95):    {cold_p50} ms / {cold_p95} ms")
     print(f"  Warm Redis Latency (P50/95): {warm_p50} ms / {warm_p95} ms ({speedup}x faster)")
     print("=" * 68)
     print(f"Saved full JSON benchmark report to: {REPORT_PATH}\n")
