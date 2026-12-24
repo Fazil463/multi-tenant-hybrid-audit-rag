@@ -31,7 +31,7 @@ def embed_query(query: str) -> list[float]:
 def _vector_search(
     conn, tenant_id: str, query_embedding: list[float], limit: int
 ) -> list[dict]:
-    """Helper 1: Find the top 25 chunks with the closest meaning."""
+    """Helper 1: Find the top chunks with the closest meaning."""
     rows = conn.execute(
         """
         SELECT id, tenant_id, doc_name, page_number, chunk_index, chunk_type, content,
@@ -62,18 +62,30 @@ def _vector_search(
 
 
 def _lexical_search(conn, tenant_id: str, query: str, limit: int) -> list[dict]:
-    """Helper 2: Find the top 25 chunks containing the exact words/numbers."""
+    """Helper 2: OR-based lexical match with a full-AND exact match boost."""
     rows = conn.execute(
         """
-        WITH q AS (
-            SELECT websearch_to_tsquery('english', %s) AS tsq
+        WITH base AS (
+            SELECT plainto_tsquery('english', %s) AS and_q
+        ),
+        q AS (
+            SELECT
+                and_q,
+                CASE
+                    WHEN and_q = ''::tsquery THEN ''::tsquery
+                    ELSE replace(and_q::text, ' & ', ' | ')::tsquery
+                END AS or_q
+            FROM base
         )
         SELECT d.id, d.tenant_id, d.doc_name, d.page_number, d.chunk_index, d.chunk_type, d.content,
-               ts_rank_cd(d.tsv, q.tsq) AS rank_score
+               (
+                   CASE WHEN d.tsv @@ q.and_q THEN 1.0 ELSE 0.0 END
+                   + ts_rank(d.tsv, q.or_q, 33)
+               ) AS rank_score
         FROM document_chunks d, q
         WHERE d.tenant_id = %s
-          AND q.tsq <> ''::tsquery
-          AND d.tsv @@ q.tsq
+          AND q.or_q <> ''::tsquery
+          AND d.tsv @@ q.or_q
         ORDER BY rank_score DESC
         LIMIT %s;
         """,
@@ -135,8 +147,9 @@ def rerank_chunks(
     chunks: list[RetrievedChunk],
     top_k: int,
     model_name: str = DEFAULT_RERANKER_MODEL,
+    max_per_page: int = 2,
 ) -> list[RetrievedChunk]:
-    """Final Judge: Read the question + each chunk side-by-side and pick the best."""
+    """Final Judge: Score question + chunk pairs and enforce per-page diversity."""
     if not chunks:
         return []
 
@@ -147,8 +160,30 @@ def rerank_chunks(
     for chunk, score in zip(chunks, scores):
         chunk.rerank_score = float(score)
 
-    reranked = sorted(chunks, key=lambda c: c.rerank_score or 0.0, reverse=True)
-    return reranked[:top_k]
+    reranked = sorted(
+        chunks,
+        key=lambda c: c.rerank_score if c.rerank_score is not None else float("-inf"),
+        reverse=True,
+    )
+
+    selected: list[RetrievedChunk] = []
+    overflow: list[RetrievedChunk] = []
+    page_counts: dict[tuple[str, int], int] = {}
+
+    for chunk in reranked:
+        key = (chunk.doc_name, chunk.page_number)
+        if page_counts.get(key, 0) < max_per_page:
+            selected.append(chunk)
+            page_counts[key] = page_counts.get(key, 0) + 1
+        else:
+            overflow.append(chunk)
+        if len(selected) == top_k:
+            break
+
+    if len(selected) < top_k:
+        selected.extend(overflow[: top_k - len(selected)])
+
+    return selected
 
 
 def hybrid_retrieve(request: RetrievalRequest) -> list[RetrievedChunk]:
@@ -165,7 +200,7 @@ def hybrid_retrieve(request: RetrievalRequest) -> list[RetrievedChunk]:
 
     fused = reciprocal_rank_fusion(vector_hits, lexical_hits, rrf_k=request.rrf_k)
 
-    rerank_pool = fused[: max(request.top_k * 3, 15)]
+    rerank_pool = fused[: max(request.top_k * 6, 30)]
 
     if request.use_reranker:
         return rerank_chunks(request.query, rerank_pool, top_k=request.top_k)

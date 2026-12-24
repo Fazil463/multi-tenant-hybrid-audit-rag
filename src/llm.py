@@ -10,8 +10,10 @@ Mandatory Rules:
 1. Every factual claim or figure MUST include an inline citation in the exact format [Page X].
 2. Do NOT extrapolate, estimate, or use outside knowledge.
 3. If the provided context does not contain verified evidence to answer the question, respond ONLY with:
-   "INSUFFICIENT_EVIDENCE: The provided financial filings do not contain verified data to answer this question."
-4. Preserve exact accounting units (e.g., ₹ Crore, %) and fiscal years.
+   INSUFFICIENT_EVIDENCE: The provided financial filings do not contain verified data to answer this question.
+4. Preserve exact accounting units (e.g., ₹ Crore, US$/t, %) and fiscal years. Treat standard financial abbreviations as equivalent (e.g., FY26 / FY2026 / FY 2025-26, MT / metric tonne / t, COP / cost of production).
+5. Pay strict attention to table columns (fiscal year, consolidated vs. standalone) and report the exact figure matching the question.
+6. If a question asks for a total and the context provides all exact components, state each component with its [Page X] citation and include their exact arithmetic sum.
 """
 
 
@@ -64,8 +66,9 @@ class GroundedAuditGenerator:
                 4,
             )
             context_blocks.append(
-                f"[Source: {chunk.doc_name} | Page {chunk.page_number} | Score: {score}]\n{cleaned_text}"
+                f"Document: {chunk.doc_name} | Page {chunk.page_number} | Score: {score}\n{cleaned_text}"
             )
+            
             citation_obj = Citation(
                 doc_name=chunk.doc_name,
                 page_number=chunk.page_number,
@@ -103,7 +106,7 @@ class GroundedAuditGenerator:
             ],
         )
         answer_text = (completion.choices[0].message.content or "").strip()
-        refused = answer_text.startswith("INSUFFICIENT_EVIDENCE")
+        refused = answer_text.lstrip("\"' ").startswith("INSUFFICIENT_EVIDENCE")
         return {
             "answer": answer_text,
             "refused": refused,
