@@ -1,5 +1,9 @@
 # Multi-Tenant Hybrid Audit RAG
 
+## Companion Service: Agentic LLM Gateway
+
+This RAG backend serves as the live retrieval microservice for **[`agentic-llm-gateway`](https://github.com/Fazil463/agentic-llm-gateway)**—a bounded LangGraph orchestrator (FastAPI + Pydantic v2) that routes financial audit queries to this service with strict HTTP timeouts, explicit `stub_fallback` graceful degradation, AST-sandboxed math execution, and trajectory-level evaluation (`100%` pass rate across `eval_agent.py`, `12/12` offline `pytest` coverage).
+
 A production-oriented, multi-tenant **Retrieval-Augmented Generation (RAG)** backend for financial audit filings (**Hindustan Zinc FY 2025-26**), built with **FastAPI, PostgreSQL (`pgvector`), Redis, Cross-Encoder reranking, and local Ollama (`qwen2.5:7b`)**.
 
 Designed to solve the three biggest failure modes in enterprise RAG: **cross-tenant data leaks**, **out-of-domain hallucinations**, and **slow repeat inference**.
